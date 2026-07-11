@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fetch_api_app
+    volumes:
+      - ./src:/var/www
+    working_dir: /var/www
+    command: tail -f /dev/null
+
+    networks:
+      - fetch_net
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.0
+    container_name: fetch_api_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: fetch_api
+      MYSQL_USER: fetch_user
+      MYSQL_PASSWORD: fetch_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - fetch_net
+
+volumes:
+  db_data:
+
+networks:
+  fetch_net:
